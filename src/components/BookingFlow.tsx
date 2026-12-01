@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { BOOKING_WINDOW_DAYS, validateBooking, type BookingRequest, type FieldErrors } from "@/lib/booking";
 import { formatDuration, formatPrice, type AppointmentType, type Service } from "@/lib/services";
 import { siteConfig } from "@/lib/siteConfig";
@@ -41,9 +41,21 @@ export function BookingFlow({ services, initialType }: Props) {
   const isTravel = type === "TRAVEL_CUTZ";
   const list = services.filter((s) => s.type === type);
 
-  // Unique days that have openings, in order
-  const days = [...new Set(slots.map((s) => dayKey(s.startAt)))];
-  const daySlots = slots.filter((s) => dayKey(s.startAt) === day);
+  // Group the open times by day. useMemo means this only runs when new times load,
+  // not on every re-render (typing in the form re-renders this whole component).
+  const slotsByDay = useMemo(() => {
+    const groups = new Map<string, TimeSlot[]>();
+    for (const s of slots) {
+      const key = dayKey(s.startAt);
+      const group = groups.get(key);
+      if (group) group.push(s);
+      else groups.set(key, [s]);
+    }
+    return groups;
+  }, [slots]);
+
+  const days = [...slotsByDay.keys()]; // in order, because slots come back sorted
+  const daySlots = (day && slotsByDay.get(day)) || [];
 
   function resetTimes() {
     setSlots([]);
@@ -244,7 +256,7 @@ export function BookingFlow({ services, initialType }: Props) {
               {/* Days */}
               <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
                 {days.map((d) => {
-                  const first = slots.find((s) => dayKey(s.startAt) === d)!;
+                  const first = slotsByDay.get(d)![0];
                   return (
                     <button
                       key={d}
