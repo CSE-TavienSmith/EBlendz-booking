@@ -1,8 +1,12 @@
-# Eblendz Booking
+<h1 align="center">Eblendz Booking</h1>
 
-**Live:** [eblendzcutz.com](https://www.eblendzcutz.com) · Next.js · TypeScript · Square APIs · Vercel
+<p align="center">
+  <b>Live:</b> <a href="https://www.eblendzcutz.com">eblendzcutz.com</a> · Next.js · TypeScript · Square APIs · Vercel
+</p>
 
-A booking website for a local college barber in Columbia, SC. Clients see his real services and prices, pick an open time, and book in under a minute. Every booking lands straight in his Square calendar. No more booking through DMs.
+<p align="center">
+  A booking website for a local college barber in Columbia, SC. Clients see his real services and prices, pick an open time, and book in under a minute. Every booking lands straight in his Square calendar. No more booking through DMs.
+</p>
 
 ![Booking flow on a phone: homepage, picking a cut and time, confirmation](docs/screenshots/phone-flow.jpg)
 
