@@ -1,6 +1,6 @@
 # Eblendz Booking
 
-**Live:** [eblendzcutz.com](https://www.eblendzcutz.com)
+**Live:** [eblendzcutz.com](https://www.eblendzcutz.com) · Next.js · TypeScript · Square APIs · Vercel
 
 A booking website for a local college barber in Columbia, SC. Clients see his real services and prices, pick an open time, and book in under a minute. Every booking lands straight in his Square calendar. No more booking through DMs.
 
@@ -8,7 +8,7 @@ A booking website for a local college barber in Columbia, SC. Clients see his re
 
 ## Why I built this
 
-My friend cuts hair while going to school and working another job, and he was booking every appointment through Instagram DMs and texts. Clients asked the same price questions over and over, messages got missed, and slots got double-booked. I interviewed him, wrote requirements, designed the system in UML, and built a site that books straight into the Square account he already uses.
+My friend cuts hair while going to school and working another job, and he was booking every appointment through Instagram DMs and texts. Clients asked the same price questions over and over, messages got missed, and slots got double-booked. I interviewed him, wrote up the requirements, planned the design, and built a site that books straight into the Square account he already uses.
 
 It's live, and real clients book through it.
 
@@ -54,7 +54,7 @@ The browser never talks to Square and never sees a key. Every Square call happen
 | --- | --- |
 | **Square OAuth with buyer-level scopes** instead of a paid plan | The barber stays on Square's free plan. A one-time connect stores a refresh token, and the server swaps it for short-lived access tokens, cached until just before they expire. |
 | **Square is the single source of truth** | He already manages his calendar, prices and hours in the Square app. The site has no database to keep in sync. |
-| **Service classes over raw API calls** (`CatalogService`, `AvailabilityService`, `BookingService`, `CustomerService`) | Each Square concern lives in one place behind a shared base class with one configured client (Singleton). Matches the class diagram from my design docs. |
+| **Service classes over raw API calls** (`CatalogService`, `AvailabilityService`, `BookingService`, `CustomerService`) | Each Square concern lives in one place behind a shared base class with one configured client (Singleton). See the class diagram under Design docs. |
 | **Same validation on client and server** (`src/lib/booking.ts`) | Instant feedback in the form, and the server still enforces the real rules. |
 | **Idempotency key per booking attempt** | If a client double-taps or retries after a network error, Square creates only one booking. |
 | **Times shown in the barber's time zone** | Someone visiting from another state still sees his local times. |
@@ -98,11 +98,36 @@ docs/                     Requirements + screenshots
 
 ## Design docs
 
-Planned before coding, like a real software project:
+I wrote these before writing any code:
 
-- [Requirements document](docs/BarberRequirements.docx)
-- [Functional & non-functional requirements](docs/barber-site-requirements.xlsx)
-- UML: use case, class, and sequence diagrams
+- [Requirements document](docs/BarberRequirements.docx): the problem, who uses the site, and what it has to do
+- [Functional & non-functional requirements](docs/barber-site-requirements.xlsx): each requirement with a priority and the user story it comes from
+
+The Square code follows this class design. Each service extends one base class that holds the shared, configured client:
+
+```mermaid
+classDiagram
+    class SquareService {
+        <<abstract>>
+        #client: SquareClient
+    }
+    class CatalogService {
+        +listServices() Service[]
+    }
+    class AvailabilityService {
+        +findSlots(serviceId, days) TimeSlot[]
+    }
+    class CustomerService {
+        +findOrCreate(name, phone, email) string
+    }
+    class BookingService {
+        +create(booking) string
+    }
+    SquareService <|-- CatalogService
+    SquareService <|-- AvailabilityService
+    SquareService <|-- CustomerService
+    SquareService <|-- BookingService
+```
 
 ## Run it locally
 
@@ -123,3 +148,8 @@ To connect a Square account once: set `SQUARE_OAUTH_SETUP=true`, open `/api/oaut
 - Building around an external API: idempotency, re-checking state before writing, and what to do when it's down.
 - Server vs. client in Next.js: keeping secrets and business rules on the server.
 - Shipping: environment variables, deploys, a custom domain and DNS, and handing it off to a non-technical owner.
+
+## Author
+
+Built by **Tavien Smith**, CS sophomore at the University of South Carolina.
+[LinkedIn](https://www.linkedin.com/in/tavien-smith-627a762bb) · [GitHub](https://github.com/CSE-TavienSmith)
